@@ -1,0 +1,10 @@
+node_modules/
+dist/
+test-results/
+playwright-report/
+.playwright-mcp/
+*.local
+
+# Private: real staff data
+sample_shiftplan.jpg
+Testplan_Papierplan.json

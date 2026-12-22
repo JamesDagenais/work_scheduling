@@ -1,0 +1,151 @@
+/* Bundled into the single HTML file, so it works offline. */
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url("../node_modules/@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url("../node_modules/@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-ext-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* Shared tokens. Light only: the app runs on a shop laptop. */
+:root {
+  --bg: #eef1f0;
+  --surface: #ffffff;
+  --surface-2: #f6f8f7;
+  --text: #18211f;
+  --muted: #66726f;
+  --line: #dfe5e3;
+  --line-strong: #c4ceca;
+  --accent: #16695a;
+  --accent-hover: #10574a;
+  --accent-soft: #e2f0ec;
+  --on-accent: #ffffff;
+  --error: #b42318;
+  --error-soft: #fdeceb;
+  --warn: #8a5a00;
+  --warn-soft: #fff3d6;
+  --warn-line: #e0b546;
+  --ok: #1e7a46;
+  --ok-soft: #e3f4ea;
+  /* shift and absence colours: background / text */
+  --early: #e3eefb;
+  --early-fg: #1d4f8a;
+  --mid: #edf0f1;
+  --mid-fg: #44515c;
+  --late: #fcebd6;
+  --late-fg: #8a4b0c;
+  --student: #e1f3e8;
+  --student-fg: #1f6b3f;
+  --vacation: #ece6f7;
+  --vacation-fg: #5b3f8f;
+  --sick: #fbe3e3;
+  --sick-fg: #9b2c2c;
+  --holiday: #b7791f;
+  /* charts in the cost view (validated for colour-blind readers) */
+  --viz-1: #008f73;
+  --viz-2: #e0611f;
+  --viz-3: #6a4ce2;
+  --viz-rest: #c4ceca;
+  --radius: 10px;
+  --shadow: 0 1px 2px rgb(16 40 34 / 0.06), 0 8px 24px rgb(16 40 34 / 0.07);
+  --shadow-pop: 0 12px 32px rgb(16 40 34 / 0.16);
+  --bar-h: 60px;
+  font-family: "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--text);
+  background: var(--bg);
+}
+
+/* Little height, e.g. a laptop with 150 % scaling. */
+@media (max-height: 640px) {
+  :root { --bar-h: 52px; }
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+h1, h2, h3 { margin: 0; font-weight: 700; letter-spacing: -0.01em; }
+h1 { font-size: 20px; }
+h2 { font-size: 17px; }
+h3 { font-size: 15px; }
+p { margin: 0 0 8px; }
+.muted { color: var(--muted); }
+.small { font-size: 12px; }
+
+button, .button {
+  font: inherit;
+  font-weight: 600;
+  padding: 8px 14px;
+  border-radius: 9px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+button:disabled { opacity: 0.45; cursor: default; }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+button.primary:hover:not(:disabled) { background: var(--accent-hover); color: var(--on-accent); }
+button.danger { color: var(--error); border-color: #e3b4b0; }
+button.danger:hover:not(:disabled) { color: #fff; background: var(--error); border-color: var(--error); }
+button.ghost { border-color: transparent; background: transparent; }
+button.small { padding: 4px 10px; font-size: 12.5px; border-radius: 8px; }
+button.iconbtn { border: 0; background: none; width: 34px; height: 34px; padding: 0; border-radius: 8px; color: var(--muted); }
+button.iconbtn:hover:not(:disabled) { background: var(--surface-2); color: var(--text); }
+
+input, select, textarea {
+  font: inherit;
+  padding: 7px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--text);
+}
+input[type="checkbox"], input[type="radio"] { width: 16px; height: 16px; accent-color: var(--accent); vertical-align: middle; }
+input[type="number"] { width: 80px; }
+input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); outline-offset: 0; }
+button:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+label { cursor: pointer; }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 18px 20px;
+}
+
+table.list { border-collapse: collapse; width: 100%; background: var(--surface); }
+table.list th, table.list td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+table.list th { font-weight: 600; color: var(--muted); font-size: 12px; background: var(--surface-2); }
+table.list tr:last-child td { border-bottom: 0; }
+
+.badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 600; background: var(--surface-2); color: var(--muted); }
+.badge.error { background: var(--error-soft); color: var(--error); }
+.badge.warn { background: var(--warn-soft); color: var(--warn); }
+.badge.ok { background: var(--ok-soft); color: var(--ok); }
+
+.page { padding: 24px 24px 48px; max-width: 1200px; margin: 0 auto; }
+.page-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.stack > * + * { margin-top: 12px; }
+.field { display: flex; flex-direction: column; gap: 4px; }
+.field > span { font-size: 12px; color: var(--muted); font-weight: 600; }
+
+@media print {
+  :root { background: #fff; font-size: 10pt; }
+  .no-print { display: none !important; }
+}

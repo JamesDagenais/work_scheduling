@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dienstplaner – Speichertest</title>
+<style>
+  :root { --text:#1f2933; --muted:#616e7c; --line:#d9dee3; --bg:#f5f7f9; --accent:#1d4e6b; --ok:#1e7a46; --bad:#b42318; --warn:#9a6700; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.5 "Segoe UI", system-ui, sans-serif; color:var(--text); background:var(--bg); }
+  main { max-width:760px; margin:0 auto; padding:32px 20px 64px; }
+  h1 { font-size:22px; margin:0 0 4px; }
+  h2 { font-size:16px; margin:0 0 6px; }
+  p { margin:0 0 10px; }
+  .muted { color:var(--muted); }
+  .card { background:#fff; border:1px solid var(--line); border-radius:6px; padding:16px 18px; margin-top:14px; }
+  button { font:inherit; padding:7px 14px; border-radius:4px; border:1px solid var(--accent); background:var(--accent); color:#fff; cursor:pointer; margin:4px 8px 4px 0; }
+  button.secondary { background:#fff; color:var(--accent); }
+  ul.results { list-style:none; padding:0; margin:0; }
+  ul.results li { padding:5px 0; border-bottom:1px solid var(--line); display:flex; gap:10px; }
+  ul.results li:last-child { border-bottom:0; }
+  .mark { width:20px; font-weight:700; flex:none; }
+  .ok { color:var(--ok); } .bad { color:var(--bad); } .open { color:var(--muted); } .warn { color:var(--warn); }
+  #verdict { font-weight:600; }
+  textarea { width:100%; height:170px; font:13px/1.4 Consolas, monospace; border:1px solid var(--line); border-radius:4px; padding:8px; }
+  .msg { min-height:1.5em; margin-top:6px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Speichertest für den Dienstplaner</h1>
+  <p class="muted">Prüft, ob der Dienstplaner auf diesem Laptop Daten dauerhaft in einer Datei speichern kann. Bitte die Schritte der Reihe nach ausführen. Es werden keine Daten verschickt.</p>
+
+  <section class="card">
+    <h2>Schritt 1 – Automatische Prüfung</h2>
+    <p class="muted">Läuft beim Öffnen der Seite von selbst.</p>
+  </section>
+
+  <section class="card">
+    <h2>Schritt 2 – Testdatei anlegen</h2>
+    <p>Einen Ordner wählen, in dem der Dienstplan später liegen soll (z.&nbsp;B. OneDrive oder Netzlaufwerk), und speichern.</p>
+    <button id="btn-create">Testdatei anlegen …</button>
+    <button id="btn-write" class="secondary">Erneut speichern (ohne Dialog)</button>
+    <div class="msg" id="msg-create"></div>
+  </section>
+
+  <section class="card">
+    <h2>Schritt 3 – Seite neu laden und Datei wieder öffnen</h2>
+    <p>Diese Seite schließen und erneut öffnen (oder <b>F5</b> drücken), dann hier klicken. Falls der Browser fragt, ob die Seite die Datei bearbeiten darf: <b>Zulassen</b>.</p>
+    <button id="btn-reopen">Zuletzt verwendete Datei öffnen</button>
+    <div class="msg" id="msg-reopen"></div>
+  </section>
+
+  <section class="card">
+    <h2>Schritt 4 – Ersatzweg: Herunterladen und Hochladen</h2>
+    <p>Nur zur Sicherheit, falls Schritt 2 oder 3 nicht klappt.</p>
+    <button id="btn-download" class="secondary">Datei herunterladen</button>
+    <label><button id="btn-upload" class="secondary" type="button">Datei hochladen …</button></label>
+    <input type="file" id="file-input" accept=".json,application/json" hidden>
+    <div class="msg" id="msg-fallback"></div>
+  </section>
+
+  <section class="card">
+    <h2>Ergebnis</h2>
+    <ul class="results" id="results"></ul>
+    <p id="verdict" style="margin-top:12px"></p>
+    <p class="muted">Bitte den folgenden Text kopieren und zurückschicken:</p>
+    <textarea id="summary" readonly></textarea>
+    <button id="btn-copy">Ergebnis kopieren</button>
+    <button id="btn-reset" class="secondary">Test zurücksetzen</button>
+  </section>
+</main>
+
+<script>
+"use strict";
+const STORE_KEY = "dienstplaner-speichertest";
+const CHECKS = [
+  ["browser",  "Browser"],
+  ["protocol", "Seite geöffnet über"],
+  ["secure",   "Sicherer Kontext"],
+  ["fsapi",    "Direkter Dateizugriff verfügbar"],
+  ["idb",      "Browser-Datenbank (IndexedDB)"],
+  ["ls",       "Browser-Speicher (localStorage)"],
+  ["create",   "Datei anlegen und schreiben"],
+  ["rewrite",  "Erneut speichern ohne Dialog"],
+  ["handle",   "Datei-Verweis merken"],
+  ["reopen",   "Datei nach Neuladen wieder öffnen"],
+  ["download", "Ersatzweg: Herunterladen"],
+  ["upload",   "Ersatzweg: Hochladen"],
+];
+
+// ---------- results (persisted so they survive the reload in step 3) ----------
+let results = {};
+try { results = JSON.parse(localStorage.getItem(STORE_KEY) || "{}"); } catch { results = {}; }
+
+function setResult(key, ok, text) {
+  results[key] = { ok, text, at: new Date().toLocaleString("de-DE") };
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(results)); } catch { /* reported by the ls check */ }
+  render();
+}
+
+function render() {
+  const ul = document.getElementById("results");
+  ul.innerHTML = "";
+  const lines = [];
+  for (const [key, label] of CHECKS) {
+    const r = results[key];
+    const cls = !r || r.ok === "info" ? "open" : r.ok === true ? "ok" : r.ok === false ? "bad" : "warn";
+    const mark = !r ? "–" : r.ok === "info" ? "•" : r.ok === true ? "✓" : r.ok === false ? "✗" : "?";
+    const li = document.createElement("li");
+    li.innerHTML = `<span class="mark ${cls}">${mark}</span><span><b>${label}:</b> <span class="text"></span></span>`;
+    li.querySelector(".text").textContent = r ? r.text : "noch nicht getestet";
+    ul.appendChild(li);
+    lines.push(`${mark} ${label}: ${r ? r.text : "noch nicht getestet"}`);
+  }
+  const v = verdict();
+  document.getElementById("verdict").textContent = v;
+  document.getElementById("summary").value = `Dienstplaner Speichertest\n${lines.join("\n")}\n\n${v}`;
+}
+
+function verdict() {
+  const ok = k => results[k] && results[k].ok === true;
+  const failed = k => results[k] && results[k].ok === false;
+  if (ok("create") && ok("reopen")) return "Ergebnis: Speichern direkt in eine Datei funktioniert. Der empfohlene Weg ist möglich.";
+  if (failed("fsapi") || failed("create") || failed("reopen")) {
+    if (ok("upload")) return "Ergebnis: Direkter Dateizugriff ist blockiert, aber Herunterladen/Hochladen funktioniert. Ersatzweg nötig.";
+    return "Ergebnis: Direkter Dateizugriff ist blockiert. Bitte Schritt 4 testen.";
+  }
+  return "Ergebnis: Test noch nicht abgeschlossen.";
+}
+
+function msg(id, text, cls) {
+  const el = document.getElementById(id);
+  el.textContent = text;
+  el.className = "msg " + (cls || "");
+}
+
+function errText(e) { return (e && (e.name + ": " + e.message)) || String(e); }
+
+// ---------- IndexedDB (remembers the file handle across reloads) ----------
+function openDb() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open("dienstplaner-speichertest", 1);
+    req.onupgradeneeded = () => req.result.createObjectStore("kv");
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+async function idbSet(key, value) {
+  const db = await openDb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction("kv", "readwrite");
+    tx.objectStore("kv").put(value, key);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+async function idbGet(key) {
+  const db = await openDb();
+  return new Promise((resolve, reject) => {
+    const req = db.transaction("kv", "readonly").objectStore("kv").get(key);
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+async function idbClear() {
+  const db = await openDb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction("kv", "readwrite");
+    tx.objectStore("kv").clear();
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+// ---------- step 1: automatic checks ----------
+function browserName() {
+  const ua = navigator.userAgent;
+  const m = ua.match(/Edg\/(\d+)/) ? ["Edge", ua.match(/Edg\/(\d+)/)[1]]
+          : ua.match(/Firefox\/(\d+)/) ? ["Firefox", ua.match(/Firefox\/(\d+)/)[1]]
+          : ua.match(/Chrome\/(\d+)/) ? ["Chrome", ua.match(/Chrome\/(\d+)/)[1]]
+          : null;
+  return m ? `${m[0]} ${m[1]}` : ua;
+}
+
+async function autoChecks() {
+  setResult("browser", "info", browserName());
+  setResult("protocol", "info", location.protocol === "file:" ? "Datei (file:)" : location.protocol);
+  setResult("secure", window.isSecureContext === true, window.isSecureContext ? "ja" : "nein");
+  const fs = typeof window.showSaveFilePicker === "function" && typeof window.showOpenFilePicker === "function";
+  setResult("fsapi", fs, fs ? "ja" : "nein – Browser oder Firmenrichtlinie unterstützt es nicht");
+  try { await idbSet("probe", 1); setResult("idb", (await idbGet("probe")) === 1, "funktioniert"); }
+  catch (e) { setResult("idb", false, errText(e)); }
+  try {
+    localStorage.setItem("dienstplaner-probe", "1");
+    const ok = localStorage.getItem("dienstplaner-probe") === "1";
+    localStorage.removeItem("dienstplaner-probe");
+    setResult("ls", ok, ok ? "funktioniert" : "Wert nicht wiedergefunden");
+  } catch (e) { setResult("ls", false, errText(e)); }
+}
+
+// ---------- steps 2 + 3: direct file access ----------
+let currentHandle = null;
+
+async function writeJson(handle, data) {
+  const w = await handle.createWritable();
+  await w.write(JSON.stringify(data, null, 2));
+  await w.close();
+}
+async function readJson(handle) {
+  const file = await handle.getFile();
+  return JSON.parse(await file.text());
+}
+
+document.getElementById("btn-create").addEventListener("click", async () => {
+  if (typeof window.showSaveFilePicker !== "function") {
+    setResult("create", false, "direkter Dateizugriff nicht verfügbar");
+    return msg("msg-create", "Nicht möglich – bitte Schritt 4 testen.", "bad");
+  }
+  try {
+    const handle = await window.showSaveFilePicker({
+      suggestedName: "dienstplan-test.json",
+      types: [{ description: "Dienstplan-Daten", accept: { "application/json": [".json"] } }],
+    });
+    const data = { app: "Dienstplaner Speichertest", erstellt: new Date().toISOString(), zaehler: 1 };
+    await writeJson(handle, data);
+    const check = await readJson(handle);
+    if (check.zaehler !== 1) throw new Error("Gelesener Inhalt stimmt nicht");
+    currentHandle = handle;
+    setResult("create", true, `„${handle.name}“ angelegt und gelesen`);
+    msg("msg-create", `Gespeichert als „${handle.name}“.`, "ok");
+    try { await idbSet("handle", handle); setResult("handle", true, "gemerkt"); }
+    catch (e) { setResult("handle", false, errText(e)); }
+  } catch (e) {
+    if (e && e.name === "AbortError") return msg("msg-create", "Abgebrochen – bitte erneut versuchen.", "warn");
+    setResult("create", false, errText(e));
+    msg("msg-create", "Fehler: " + errText(e), "bad");
+  }
+});
+
+document.getElementById("btn-write").addEventListener("click", async () => {
+  if (!currentHandle) return msg("msg-create", "Bitte zuerst „Testdatei anlegen“ ausführen.", "warn");
+  try {
+    const data = await readJson(currentHandle);
+    data.zaehler += 1;
+    data.geaendert = new Date().toISOString();
+    await writeJson(currentHandle, data);
+    setResult("rewrite", true, `Zähler jetzt ${data.zaehler}`);
+    msg("msg-create", `Erneut gespeichert (Zähler ${data.zaehler}).`, "ok");
+  } catch (e) {
+    setResult("rewrite", false, errText(e));
+    msg("msg-create", "Fehler: " + errText(e), "bad");
+  }
+});
+
+document.getElementById("btn-reopen").addEventListener("click", async () => {
+  try {
+    const handle = await idbGet("handle");
+    if (!handle) {
+      setResult("reopen", false, "kein gemerkter Datei-Verweis gefunden");
+      return msg("msg-reopen", "Keine gemerkte Datei – zuerst Schritt 2 ausführen.", "warn");
+    }
+    let perm = await handle.queryPermission({ mode: "readwrite" });
+    if (perm !== "granted") perm = await handle.requestPermission({ mode: "readwrite" });
+    if (perm !== "granted") {
+      setResult("reopen", false, "Zugriff nicht erlaubt");
+      return msg("msg-reopen", "Zugriff wurde nicht erlaubt.", "bad");
+    }
+    const data = await readJson(handle);
+    data.zaehler += 1;
+    data.wiedergeoeffnet = new Date().toISOString();
+    await writeJson(handle, data);
+    currentHandle = handle;
+    setResult("reopen", true, `„${handle.name}“ geöffnet und gespeichert (Zähler ${data.zaehler})`);
+    msg("msg-reopen", `Datei „${handle.name}“ wieder geöffnet.`, "ok");
+  } catch (e) {
+    setResult("reopen", false, errText(e));
+    msg("msg-reopen", "Fehler: " + errText(e), "bad");
+  }
+});
+
+// ---------- step 4: fallback via download / upload ----------
+document.getElementById("btn-download").addEventListener("click", () => {
+  try {
+    const data = { app: "Dienstplaner Speichertest", erstellt: new Date().toISOString(), zaehler: 1, weg: "download" };
+    const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "dienstplan-test-download.json";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setResult("download", null, "gestartet – bitte prüfen, ob die Datei im Download-Ordner liegt");
+    msg("msg-fallback", "Download gestartet. Danach „Datei hochladen“ mit dieser Datei testen.", "ok");
+  } catch (e) {
+    setResult("download", false, errText(e));
+    msg("msg-fallback", "Fehler: " + errText(e), "bad");
+  }
+});
+
+const fileInput = document.getElementById("file-input");
+document.getElementById("btn-upload").addEventListener("click", () => fileInput.click());
+fileInput.addEventListener("change", async () => {
+  const file = fileInput.files && fileInput.files[0];
+  if (!file) return;
+  try {
+    const data = JSON.parse(await file.text());
+    if (data.app !== "Dienstplaner Speichertest") throw new Error("keine Testdatei");
+    setResult("upload", true, `„${file.name}“ gelesen`);
+    if (results.download && results.download.ok === null) setResult("download", true, "Datei kam an");
+    msg("msg-fallback", `„${file.name}“ erfolgreich gelesen.`, "ok");
+  } catch (e) {
+    setResult("upload", false, errText(e));
+    msg("msg-fallback", "Fehler: " + errText(e), "bad");
+  } finally {
+    fileInput.value = "";
+  }
+});
+
+// ---------- summary ----------
+document.getElementById("btn-copy").addEventListener("click", async () => {
+  const ta = document.getElementById("summary");
+  try { await navigator.clipboard.writeText(ta.value); }
+  catch { ta.select(); document.execCommand("copy"); }
+  document.getElementById("btn-copy").textContent = "Kopiert ✓";
+  setTimeout(() => (document.getElementById("btn-copy").textContent = "Ergebnis kopieren"), 1500);
+});
+
+document.getElementById("btn-reset").addEventListener("click", async () => {
+  results = {};
+  currentHandle = null;
+  try { localStorage.removeItem(STORE_KEY); } catch { /* ignore */ }
+  try { await idbClear(); } catch { /* ignore */ }
+  ["msg-create", "msg-reopen", "msg-fallback"].forEach(id => msg(id, ""));
+  await autoChecks();
+});
+
+render();
+autoChecks();
+</script>
+</body>
+</html>
