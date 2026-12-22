@@ -1,115 +1,96 @@
 # Dienstplaner
 
-Monthly staff scheduling for a small shop: automatic planning, drag & drop editing, and an
-independent rule checker that verifies every plan (generated or hand-edited) and highlights
-each problem. German UI, runs fully offline from a single HTML file.
+Monthly staff scheduling for a small shop. It plans the month automatically, lets you adjust it by drag & drop,
+and checks every plan against the shop's rules. German UI, one HTML file, works offline (only the optional
+chat assistant needs internet).
 
-## For the manager (Kurzanleitung)
+**[⬇ Dienstplaner.html herunterladen](https://github.com/JamesDagenais/work_scheduling/releases/latest/download/Dienstplaner.html)**
 
-1. `Dienstplaner.html` in **Edge** oder Chrome öffnen (Rechtsklick → „Öffnen mit“ → Microsoft Edge) – keine Installation, kein Internet.
-   **Nicht in Firefox:** Firefox kann nicht direkt in eine Datei speichern; die Startseite weist darauf hin.
-   Am bequemsten ist eine Desktop-Verknüpfung, die den Dienstplaner in Edge wie ein eigenes Programm öffnet:
-   Rechtsklick auf den Desktop → Neu → Verknüpfung, als Speicherort
-   `"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --app="file:///C:/Users/Benutzername/Desktop/Dienstplaner.html"`
-   („Benutzername“ und den Ordner anpassen, falls die Datei woanders liegt;
-   unter Windows zeigt die Startseite unter „Desktop-Verknüpfung anlegen“ den fertigen Text mit dem richtigen Pfad zum Kopieren).
-2. **Neuen Dienstplan anlegen …** und einen Speicherort wählen (am besten OneDrive / Netzlaufwerk).
-   Alle Daten liegen in dieser einen Datei; jede Änderung wird automatisch gespeichert.
-3. Mit **+** im Plan die Personen anlegen (Name, Art, Monatsstunden).
-4. Auf eine Person im Plan klicken: rechts erscheinen ihre Stunden und **Wünsche** (Frei, Urlaub, Krank, „nicht nach 17 Uhr“ …).
-5. **Plan erstellen.** Danach per Ziehen oder Klick auf ein Feld anpassen; Fehler werden rot, Hinweise gelb markiert.
-   Bei Fehlern zeigt **Vorschlag** rechts eine Lösung mit wenigen Änderungen, **Übernehmen** setzt sie um.
-6. Am Monatsende über **⋯ → Monat abschließen** – die Plus-/Minusstunden werden in den nächsten Monat übertragen.
+## Kurzanleitung
 
-Einstellungen (Öffnungszeiten, Feiertage, Schichten, Regeln) liegen hinter dem Regler-Symbol oben rechts.
+1. `Dienstplaner.html` in **Edge** oder Chrome öffnen (Rechtsklick → „Öffnen mit“). Keine Installation nötig.
+   Firefox kann nicht direkt in eine Datei speichern.
+2. **Neuen Dienstplan anlegen …** und einen Speicherort wählen. Alle Daten liegen in dieser einen Datei,
+   jede Änderung wird automatisch gespeichert.
+3. Mit **+** im Plan die Personen anlegen.
+4. Auf eine Person klicken: rechts stehen ihre Stunden und **Wünsche** (Frei, Urlaub, Krank, Mittelschicht …).
+5. **Plan erstellen**, danach per Ziehen oder Klick auf ein Feld anpassen. Fehler sind rot, Hinweise gelb.
+   Bei Fehlern sucht **Vorschlag** eine Lösung mit wenigen Änderungen, **Übernehmen** setzt sie um.
+6. Am Monatsende **⋯ → Monat abschließen**: Plus- und Minusstunden gehen in den nächsten Monat über.
 
-Ohne eigene Daten ausprobieren: auf der Startseite **Beispiel ansehen** (erfundene Filiale, erfundene Namen). Es wird nichts gespeichert.
+Öffnungszeiten, Feiertage, Schichten und Regeln stehen in den Einstellungen (Regler-Symbol oben rechts).
+Zum Ausprobieren gibt es auf der Startseite **Beispiel ansehen** mit erfundenen Daten.
 
-**Desktop oder Plan-Datei auf OneDrive?**
+**Neue Version:** einfach die alte `Dienstplaner.html` ersetzen. Die Plan-Datei bleibt, wie sie ist.
 
-Das ist kein Problem und meist sogar ein Vorteil: OneDrive sichert die Datei und hebt ältere Fassungen auf
-(Rechtsklick auf die Datei → „Versionsverlauf“). Bitte beachten:
+**Desktop-Verknüpfung:** Die Startseite zeigt unter Windows den fertigen Text zum Kopieren. Er sieht so aus:
+`"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --app="file:///C:/Users/Benutzername/Desktop/Dienstplaner.html"`
 
-- **Immer nur an einem Computer gleichzeitig öffnen.** Sonst überschreibt der eine die Änderungen des anderen,
-  oder OneDrive legt eine zweite Datei an (z. B. „Dienstplan-Laptop.json“). Der Dienstplaner warnt davor nicht.
-- Vor dem Wechsel an einen anderen Computer warten, bis OneDrive fertig synchronisiert hat (grüner Haken an der Datei).
-- Bei der Verknüpfung oben steht dann OneDrive im Pfad, z. B. `C:/Users/Benutzername/OneDrive/Desktop/Dienstplaner.html`
-  (bei Firmenkonten „OneDrive - Firmenname“). Die Startseite zeigt den richtigen Pfad an.
-- Die Datei liegt damit auch in der Cloud. Sie enthält Namen, Urlaub und Krankheitstage, also am besten kurz klären,
-  ob das im Betrieb in Ordnung ist. Gehälter sind mit dem Passwort verschlüsselt.
+### OneDrive
 
-**Mitarbeiter-Arten**
+Desktop oder Plan-Datei auf OneDrive sind kein Problem: OneDrive sichert die Datei und hebt ältere Fassungen auf.
 
-- **Stammkraft** (Vollzeit, Teilzeit, Minijob): öffnet/schließt, wenn eingearbeitet. Höchstens 3 pro Tag.
-  Haken **In Einarbeitung**: arbeitet immer mit einer eingearbeiteten Kraft zusammen, zählt nicht zu den 3.
-- **Werkstudent**: kurze Aushilfe-Schichten, zusätzlich.
-- **Bevorzugte Schicht**: hauptsächlich Früh, Mitte oder Spät; wird beachtet, soweit es geht.
+- **Den Plan nur an einem Computer gleichzeitig öffnen.** Sonst gehen Änderungen verloren oder es entsteht eine
+  zweite Datei. Der Dienstplaner warnt davor nicht.
+- Vor dem Wechsel an einen anderen Computer warten, bis OneDrive fertig synchronisiert hat.
+- Die Datei enthält Namen, Urlaub und Krankheitstage und liegt dann in der Cloud. Bitte klären, ob das im Betrieb in Ordnung ist.
+
+### Personen
+
+- **Stammkraft** (Vollzeit, Teilzeit, Minijob): öffnet und schließt, wenn eingearbeitet. Höchstens 3 pro Tag (einstellbar).
+- **In Einarbeitung**: arbeitet immer neben einer eingearbeiteten Kraft und zählt nicht zu den 3.
+- **Werkstudent**: kurze zusätzliche Schichten, zählt nicht zu den 3.
+- **Bevorzugte Schicht**: hauptsächlich Früh, Mitte oder Spät, soweit es geht.
 - **Arbeitet nur zu festen Zeiten**: z. B. nur sonntags 13–20 Uhr oder nur mittwochs spät. Die Person wird nur dann
-  eingeplant, aber nicht unbedingt jede Woche. Schichten außerhalb dieser Zeiten erscheinen als roter Fehler.
+  eingeplant, aber nicht unbedingt jede Woche.
 
-**Stunden:** Arbeit an Sonn- und Feiertagen zählt ×1,5 (6 Std. zählen als 9 Std.), das Gehalt bleibt gleich.
-Der Faktor steht in den Einstellungen unter „Stunden“.
+Stunden an Sonn- und Feiertagen zählen ×1,5 (einstellbar), das Gehalt bleibt gleich.
 
-**Auswertung** (Reiter oben neben „Plan“)
+### Wünsche
 
-- Beim ersten Öffnen ein Passwort festlegen, dann rechts die Bruttogehälter eintragen. Die Gehälter werden
-  verschlüsselt in der Plan-Datei gespeichert – wer die Datei ohne Passwort öffnet, sieht sie nicht.
-  Passwort vergessen: Gehälter löschen und neu eintragen, der Plan bleibt erhalten.
-- Oben: Personalkosten im Monat (inkl. Arbeitgeberanteil, Minijobs automatisch bis zur Minijob-Grenze)
-  und der **Mindestbedarf** – so wenige Stunden wie möglich, bei denen alle Besetzungsregeln eingehalten werden.
-- **Im Blick behalten**: Stundenkonten über der erlaubten Abweichung, ab Oktober offener Urlaub, fehlender Urlaubsanspruch.
-- **Stundenkonten**: Soll, Ist, Plus/Minus im Monat und Kontostand je Person, mit Euro-Wert (Stunden × Kosten pro Vertragsstunde).
-- **Verlauf Teamkonto**: Summe aller Stundenkonten am Ende der letzten 12 geplanten Monate; als Tabelle mit Zuschlag und Abwesenheiten.
-- **Urlaub und Krankheit**: Tage im Monat und im Jahr und Resturlaub. Den Anspruch bei der Person unter
-  „Urlaubstage pro Jahr“ eintragen; gezählt wird an den Tagen, an denen Urlaub Stunden gutschreibt (meist Mo–Sa).
-- **Was wäre wenn?**: Öffnungszeiten, Schichtbeginn/-ende, Mittelschichten und Besetzung
-  ausprobieren und sehen, wie viele Stunden und Euro sich im Monat und im Jahr ändern. **Übernehmen** speichert sie als Einstellung.
-- Weil alle feste Gehälter haben, wird eine Einsparung erst wirksam, wenn weniger Vertragsstunden nötig sind
-  (z. B. bei der nächsten Einstellung oder Vertragsänderung).
+- **Verbindlich** (Urlaub und Krank immer): geht es nicht, erscheint ein roter Fehler.
+- **Wenn möglich**: wird erfüllt, solange kein größeres Problem entsteht, sonst erscheint ein gelber Hinweis.
+- **Früh-, Mittel- oder Spätschicht**: An einem einzelnen Tag arbeitet die Person in dieser Schicht.
+  Über mehrere Tage gilt: wenn sie arbeitet, dann nur in dieser Schicht.
 
-**Assistent** (Testversion, Knopf oben im Plan)
+### Auswertung
 
-- Wünsche, Urlaub und Krankmeldungen als Satz eintippen, z. B. „Anna möchte am 6. und 7. frei“ oder
-  „Ben kann vom 17. bis 19. nicht früh“. Der Assistent trägt die Änderungen direkt ein und zeigt sie
-  als Karte; **Rückgängig** auf der Karte nimmt sie wieder zurück. Fragen wie „Welche Wünsche gibt es diesen Monat?“ gehen auch.
-- Braucht Internet und einen eigenen API-Schlüssel von console.anthropic.com (wenige Cent pro Nachricht).
-  Der Schlüssel bleibt im Browser und steht nicht in der Plan-Datei.
-- Datenschutz: Namen werden vor dem Senden durch Kürzel (P1, P2 …) ersetzt und in der Antwort wieder eingesetzt;
-  unter jeder Nachricht zeigt „So gesendet“, was tatsächlich übertragen wurde. Gehälter werden nie gesendet,
-  das Gespräch wird nicht gespeichert. Unbekannte Spitznamen oder Tippfehler kann die App nicht ersetzen.
+Kosten, Stundenkonten, Urlaub und Krankheit. Beim ersten Öffnen ein Passwort festlegen und die Bruttogehälter eintragen;
+sie werden verschlüsselt in der Plan-Datei gespeichert. Ohne Passwort lassen sie sich nur löschen und neu eintragen.
 
-**Wünsche**
+- **Mindestbedarf**: die wenigsten Stunden, mit denen alle Besetzungsregeln eingehalten werden.
+- **Resturlaub**: braucht den Eintrag „Urlaubstage pro Jahr“ bei der Person.
+- **Was wäre wenn?**: zeigt, was andere Öffnungszeiten, Schichten oder Besetzung an Stunden und Euro ändern.
+  Weil die Gehälter fest sind, spart das erst Geld, wenn auch Vertragsstunden sinken.
 
-- **Früh-, Mittel- oder Spätschicht**: an einem einzelnen Tag arbeitet die Person dann in dieser Schicht;
-  über mehrere Tage gilt „wenn sie arbeitet, dann nur in dieser Schicht“.
-- **Verbindlich** (und Urlaub/Krank): wird eingehalten; geht es nicht, erscheint ein roter Fehler.
-- **Wenn möglich**: wird eingehalten, außer es würde ein größeres Problem entstehen
-  (z. B. niemand zum Öffnen/Schließen, Lücke, Ruhezeit, Stunden zu weit daneben).
-  Nicht erfüllte Wünsche erscheinen als gelber Hinweis.
+### Assistent (Testversion)
+
+Rechts neben dem Plan Wünsche als Satz eintippen, z. B. „Anna möchte am 6. und 7. frei“. Er trägt sie sofort ein;
+**Rückgängig** nimmt sie zurück. Er beantwortet auch Fragen zu Wünschen und Schichten.
+
+- Braucht Internet und einen eigenen, kostenpflichtigen API-Schlüssel von console.anthropic.com.
+  Der Schlüssel bleibt im Browser.
+- Namen werden vor dem Senden durch Kürzel (P1, P2 …) ersetzt, Gehälter nie gesendet. „So gesendet“ zeigt den
+  übertragenen Text. Spitznamen und Tippfehler erkennt die App nicht, sie werden also mitgesendet.
 
 ## Development
 
 ```bash
 npm install
 npm run dev        # dev server
-npm test           # unit tests (rules, scheduler, hours, file format)
-npm run test:e2e   # builds dist/Dienstplaner.html and drives it via file:// in Chromium
+npm test           # unit tests
 npm run check      # type check
-npm run build      # -> dist/Dienstplaner.html (single self-contained file)
+npm run build      # -> dist/Dienstplaner.html
+npx playwright install chromium   # once, before the first end-to-end run
+npm run test:e2e   # builds the file and tests it in Chromium
 ```
 
-Layout:
-
-- `src/domain/` – pure TypeScript, no UI: data model, calendar and Berlin holidays, hours accounting,
-  **rule checker** (`checker.ts`), **scheduler** (`scheduler.ts`, greedy start + simulated annealing that
-  optimises the checker's own rules), edit actions used by drag & drop, and **costs** (`costs.ts`: salary
-  costs, minimum need per day via exhaustive search over the shift templates, what-if levers) and **monitoring**
-  (`monitor.ts`: hour accounts, trend, vacation/sick days and warnings for the Auswertung tab).
-- `src/storage/` – JSON file format (versioned), the browser File System Access API with a
-  download/upload fallback, and `vault.ts` (salaries encrypted with AES-GCM, key from the password via PBKDF2).
+- `src/domain/` – all rules, no UI. `checker.ts` checks a plan, `scheduler.ts` creates one by optimising against
+  the checker's own rules (greedy start, then simulated annealing). Also hours, costs and monitoring.
+- `src/storage/` – versioned JSON file, saving via the File System Access API with a download/upload fallback,
+  salary encryption (AES-GCM, PBKDF2).
+- `src/assistant/` – chat assistant: calls the Claude API from the browser, replaces names with codes.
 - `src/ui/` – Svelte 5 components.
-- `src/assistant/` – chat assistant (Claude API, called from the browser with the user's own key):
-  `people.ts` replaces names with codes, `tools.ts` reads the plan and collects changes, `session.ts` runs the conversation.
-- `spike/speichertest.html` – standalone check whether a locked-down laptop allows saving to a file.
+- `spike/speichertest.html` – checks whether a laptop allows saving directly to a file.
 
-See `PLAN.md` for the rules and the sprint plan.
+`PLAN.md` has the rules in detail and the original project plan.
